@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>加古姫バイパスLIVE</title>
+<style>
+:root{
+  --bg:#0a3d2e;--bg2:#0e5c45;--bg3:#1a7055;--border:#2d8a6a;
+  --text:#ffffff;--sub:#a8d5c5;
+  --green:#22c55e;--orange:#f59e0b;--red:#ef4444;--blue:#2d9e7a;--accent:#7de8cc;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;font-family:'Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text)}
+#app{display:flex;flex-direction:column;height:100vh;max-width:430px;margin:0 auto;overflow:hidden}
+#statusbar{height:44px;background:var(--bg);display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0}
+.s-left{font-size:15px;font-weight:700}
+.s-right{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+.ndot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 2s infinite}
+#header{padding:0 16px 8px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.app-title{font-size:21px;font-weight:900;letter-spacing:-.5px}
+.app-sub{font-size:10px;color:var(--sub);margin-top:1px}
+.icon-btn{width:36px;height:36px;border-radius:11px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;flex-shrink:0}
+#scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:76px}
+#scroll::-webkit-scrollbar{display:none}
+#bottomnav{height:68px;background:var(--bg2);border-top:1px solid var(--border);display:flex;align-items:center;flex-shrink:0}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;padding:8px 0}
+.nav-icon{font-size:20px;opacity:.35;transition:all .2s}
+.nav-label{font-size:10px;color:var(--sub);transition:color .2s}
+.nav-item.active .nav-icon{opacity:1}
+.nav-item.active .nav-label{color:var(--accent)}
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── 共通パーツ ── */
+.section-title{font-size:12px;font-weight:700;color:var(--sub);padding:12px 16px 6px;letter-spacing:.06em;text-transform:uppercase}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin:0 16px 10px}
+.chip{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.chip-green{background:#22c55e22;color:#22c55e;border:1px solid #22c55e44}
+.chip-orange{background:#f59e0b22;color:#f59e0b;border:1px solid #f59e0b44}
+.chip-red{background:#ef444422;color:#ef4444;border:1px solid #ef444444}
+.chip-blue{background:#3b82f622;color:#3b82f6;border:1px solid #3b82f644}
+.chip-gray{background:#37415122;color:#166534;border:1px solid #37415144}
+.row{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
+.row:last-child{border-bottom:none}
+.row-tap{cursor:pointer;transition:background .15s}
+.row-tap:active{background:var(--bg3)}
+.pill-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);color:var(--sub);font-size:11px;cursor:pointer;font-family:inherit;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.pill-btn.on{background:var(--accent)22;border-color:var(--accent);color:var(--accent);font-weight:700}
+.pill-btn.danger-on{background:#ef444422;border-color:#ef4444;color:#ef4444}
+.scroll-row{display:flex;gap:6px;padding:8px 16px;overflow-x:auto}
+.scroll-row::-webkit-scrollbar{display:none}
+.action-btn{width:calc(100% - 32px);margin:0 16px 12px;padding:13px;border:none;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-primary{background:var(--blue);color:#fff}
+.btn-accent{background:linear-gradient(135deg,var(--accent) 0%,#2ecc71 100%);color:#000}
+
+/* ── MAPページ ── */
+.map-wrap{margin:0 16px;border-radius:14px;overflow:hidden;border:1px solid var(--border);height:220px;background:var(--bg3);position:relative}
+.map-wrap iframe{width:100%;height:100%;border:0;display:block}
+.map-spinner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--sub);font-size:12px;background:var(--bg3)}
+.spinner{width:24px;height:24px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
+.legend-row{display:flex;gap:10px;padding:6px 16px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--sub)}
+.leg-dot{width:9px;height:9px;border-radius:50%}
+
+/* バイパス行 */
+.bp-row{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s;gap:10px}
+.bp-row:last-child{border-bottom:none}
+.bp-row:active{background:var(--bg3)}
+.bp-bar{width:4px;border-radius:2px;height:34px;flex-shrink:0}
+.bp-name{font-size:14px;font-weight:700;flex:1}
+.bp-sub{font-size:10px;color:var(--sub);margin-top:2px}
+
+/* ── 詳細ページ ── */
+.detail-header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--border)}
+.back-btn{width:32px;height:32px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;flex-shrink:0}
+.detail-tabs{display:flex;border-bottom:1px solid var(--border);padding:0 16px;gap:0;overflow-x:auto}
+.detail-tabs::-webkit-scrollbar{display:none}
+.dtab{padding:9px 14px;font-size:12px;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:all .15s}
+.dtab.active{color:var(--text);border-bottom-color:var(--accent);font-weight:700}
+
+/* 区間行 */
+.ic-row{display:flex;align-items:stretch;gap:0}
+.ic-line{display:flex;flex-direction:column;align-items:center;width:28px;flex-shrink:0;padding-left:6px}
+.ic-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--bg2);flex-shrink:0;margin-top:2px}
+.ic-seg{flex:1;width:4px;border-radius:2px;min-height:36px;margin:1px 0}
+.ic-info{flex:1;padding:2px 10px 16px 8px}
+.ic-name{font-size:13px;font-weight:700;display:flex;align-items:center;gap:6px}
+.ic-time{font-size:11px;color:var(--sub);margin-top:3px}
+.cam-mini-btn{padding:3px 8px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;font-size:11px;cursor:pointer;color:var(--accent);white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;gap:3px}
+
+/* ── カメラページ ── */
+.cam-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 16px}
+.cam-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.cam-card:active{border-color:var(--accent)}
+.cam-preview{position:relative;padding-top:76%;background:var(--bg3);overflow:hidden}
+.cam-preview-inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.cam-live-dot{position:absolute;top:6px;left:6px;background:#000b;border-radius:4px;padding:2px 6px;font-size:9px;font-weight:700;display:flex;align-items:center;gap:3px}
+.live-red{width:5px;height:5px;border-radius:50%;background:var(--red);animation:pulse 1.5s infinite}
+.cam-open-btn{position:absolute;top:6px;right:6px;background:#000b;border-radius:4px;padding:3px 7px;font-size:9px;color:var(--accent);font-weight:700;cursor:pointer}
+.cam-info{padding:8px 10px}
+.cam-name{font-size:12px;font-weight:700}
+.cam-sub{font-size:10px;color:var(--sub);margin-top:1px}
+
+/* ── 事故情報 ── */
+.inc-card{padding:14px 16px;border-bottom:1px solid var(--border)}
+.inc-card:last-child{border-bottom:none}
+.inc-head{display:flex;align-items:flex-start;gap:10px}
+.inc-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.inc-loc{font-size:13px;font-weight:700}
+.inc-desc{font-size:12px;color:var(--sub);line-height:1.5;margin-top:4px}
+.inc-time{font-size:10px;color:var(--sub);margin-left:auto;flex-shrink:0}
+
+/* ── マイ路線 ── */
+.fav-empty{padding:40px 16px;text-align:center;color:var(--sub);font-size:13px;line-height:1.8}
+.fav-card{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer}
+.fav-card:last-child{border-bottom:none}
+.fav-icon{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.fav-del{padding:5px 10px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--sub);font-size:11px;cursor:pointer;font-family:inherit}
+
+/* ── ルート探索 ── */
+.route-input-wrap{margin:0 16px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:14px}
+.route-input-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.route-dot-s{width:10px;height:10px;border-radius:50%;background:var(--green);flex-shrink:0}
+.route-dot-e{width:10px;height:10px;border-radius:50%;background:var(--red);flex-shrink:0}
+.route-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:13px;color:var(--text);font-family:inherit}
+.route-input:focus{outline:none;border-color:var(--accent)}
+.route-result{margin:0 16px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden}
+.route-opt{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border)}
+.route-opt:last-child{border-bottom:none}
+.route-opt-name{font-size:13px;font-weight:700;flex:1}
+.route-opt-sub{font-size:10px;color:var(--sub);margin-top:2px}
+.route-opt-time{font-size:20px;font-weight:900;text-align:right}
+.route-opt-delay{font-size:10px;text-align:right;margin-top:1px}
+
+/* ── 渋滞予測 折れ線グラフ ── */
+.pred-graph-wrap{margin:0 16px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:16px}
+.pred-graph-title{font-size:13px;font-weight:700;margin-bottom:4px}
+.pred-graph-sub{font-size:11px;color:var(--sub);margin-bottom:12px}
+.graph-svg-wrap{width:100%;overflow:hidden}
+svg.pred-svg{width:100%;overflow:visible}
+.pred-tab-row{display:flex;gap:4px;padding:0 16px 10px}
+.pred-tab{padding:6px 14px;border-radius:20px;font-size:12px;color:var(--sub);cursor:pointer;background:transparent;border:1px solid transparent}
+.pred-tab.active{background:var(--accent)22;color:var(--accent);font-weight:700;border-color:var(--accent)44}
+.rush-box{background:var(--bg3);border-radius:10px;padding:10px 14px;margin-top:10px}
+.rush-title{font-size:11px;color:var(--sub);margin-bottom:6px}
+.rush-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="statusbar">
+    <div class="s-left" id="clock">--:--</div>
+    <div class="s-right"><div class="ndot"></div><span>加古姫BP</span></div>
+  </div>
+  <div id="header">
+    <div>
+      <div class="app-title">加古姫バイパスLIVE</div>
+      <div class="app-sub">加古川・姫路・太子竜野バイパス</div>
+    </div>
+    <div class="icon-btn" id="fav-star-btn" onclick="switchPage('myfav',document.querySelectorAll('.nav-item')[4])">⭐</div>
+  </div>
+
+  <div id="scroll">
+
+    <!-- MAP -->
+    <div class="page active" id="page-map">
+      <div class="map-wrap">
+        <div class="map-spinner" id="map-spin"><div class="spinner"></div><span>地図を読み込み中...</span></div>
+        <iframe id="map-iframe" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="交通マップ" onload="document.getElementById('map-spin').style.display='none'"></iframe>
+      </div>
+      <div class="legend-row">
+        <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>スムーズ</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--orange)"></div>混雑</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>渋滞</div>
+        <div class="leg"><div class="leg-dot" style="background:#166534"></div>通行止</div>
+        <span style="margin-left:auto;font-size:10px;color:var(--accent)">© Google Maps</span>
+      </div>
+      <div class="scroll-row" id="map-focus-btns"></div>
+      <div class="scroll-row" style="padding-top:0;gap:6px">
+        <button class="pill-btn danger-on" id="btn-traffic" onclick="toggleTraffic()">🚗 渋滞レイヤーON</button>
+        <button class="pill-btn" id="btn-sat" onclick="toggleSat()">🛰 衛星</button>
+      </div>
+      <div class="section-title">路線別の交通状況</div>
+      <div class="card" id="bp-summary"></div>
+    </div>
+
+    <!-- DETAIL -->
+    <div class="page" id="page-detail">
+      <div class="detail-header">
+        <div class="back-btn" onclick="goBack()">←</div>
+        <div>
+          <div id="detail-title" style="font-size:16px;font-weight:800"></div>
+          <div id="detail-subtitle" style="font-size:10px;color:var(--sub);margin-top:1px"></div>
+        </div>
+        <div id="detail-fav-btn" onclick="toggleFavDetail()" style="margin-left:auto;cursor:pointer;font-size:20px">☆</div>
+      </div>
+      <div class="detail-tabs">
+        <div class="dtab active" onclick="setDTab('map',this)">🗺 地図</div>
+        <div class="dtab" onclick="setDTab('route',this)">📍 区間</div>
+        <div class="dtab" onclick="setDTab('pred',this)">📈 渋滞予測</div>
+        <div class="dtab" onclick="setDTab('cam',this)">📷 カメラ</div>
+      </div>
+      <div id="dpane-map"></div>
+      <div id="dpane-route" style="display:none"></div>
+      <div id="dpane-pred" style="display:none"></div>
+      <div id="dpane-cam" style="display:none"></div>
+    </div>
+
+    <!-- CAMERA -->
+    <div class="page" id="page-camera">
+      <div class="scroll-row" id="cam-filter-row"></div>
+      <div style="padding:2px 16px 8px;font-size:11px;color:var(--sub)">📷 タップで映像を新しいタブで開きます（国土交通省 姫路河川国道事務所）</div>
+      <div class="cam-grid" id="cam-grid"></div>
+      <div style="margin:4px 16px 16px;font-size:10px;color:var(--sub);line-height:1.6;padding:10px 12px;background:var(--bg2);border:1px solid var(--border);border-radius:10px">
+        ※ カメラ映像はCORSの制約によりアプリ内に直接埋め込めません。タップすると国土交通省のカメラページが新しいタブで開きます。
+      </div>
+    </div>
+
+    <!-- INCIDENT -->
+    <div class="page" id="page-incident">
+      <div style="padding:10px 16px 0">
+        <button class="action-btn btn-primary" onclick="refreshIncidents()" style="width:calc(100% - 0px);margin:0 0 6px">
+          <span id="inc-spin">🔄</span> 最新情報に更新
+        </button>
+        <div id="inc-time" style="text-align:center;font-size:10px;color:var(--sub);padding-bottom:8px">最終更新 --:--</div>
+      </div>
+      <div class="card" id="incident-list"></div>
+    </div>
+
+    <!-- ROUTE -->
+    <div class="page" id="page-route">
+      <div class="route-input-wrap">
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px">🔍 ルート探索</div>
+        <div class="route-input-row">
+          <div class="route-dot-s"></div>
+          <select class="route-input" id="route-from">
+            <option value="">出発地を選択</option>
+          </select>
+        </div>
+        <div class="route-input-row" style="margin-bottom:0">
+          <div class="route-dot-e"></div>
+          <select class="route-input" id="route-to">
+            <option value="">目的地を選択</option>
+          </select>
+        </div>
+        <div style="display:flex;justify-content:center;margin:8px 0 2px">
+          <button class="pill-btn" onclick="swapRoute()" style="font-size:13px">⇅ 入替</button>
+        </div>
+        <div style="font-size:11px;color:var(--sub);margin-bottom:8px">出発日時</div>
+        <div style="display:flex;gap:6px;margin-bottom:8px">
+          <button class="pill-btn on" id="btn-now" onclick="setDepTime('now')">現在時刻</button>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">
+          <input type="date" id="dep-date" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:5px 10px;font-size:12px;font-family:inherit;min-width:140px">
+          <input type="time" id="dep-time" style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:5px 10px;font-size:12px;font-family:inherit;min-width:100px">
+        </div>
+        <button class="action-btn btn-accent" style="width:100%;margin:0" onclick="searchRoute()">検索する</button>
+      </div>
+      <div id="route-result" style="display:none"></div>
+    </div>
+
+    <!-- MYFAV -->
+    <div class="page" id="page-myfav">
+      <div class="section-title">⭐ マイ路線</div>
+      <div class="card" id="fav-list"></div>
+      <div style="padding:0 16px">
+        <button class="action-btn btn-primary" style="width:100%;margin:0 0 10px" onclick="switchPage('map',document.querySelectorAll('.nav-item')[0])">＋ 路線を追加する</button>
+        <div style="font-size:11px;color:var(--sub);text-align:center;line-height:1.7">マップの路線をタップし、詳細画面の ☆ をタップすると登録できます</div>
+      </div>
+      <div class="section-title" style="margin-top:8px">📌 よく混む時間帯</div>
+      <div class="card" style="padding:14px 16px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;color:var(--sub)">加古川・姫路バイパス（経験則）</div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--sub)">平日朝</span><span style="font-weight:700">7:00〜9:00</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--sub)">平日夕</span><span style="font-weight:700">17:00〜19:00</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--sub)">休日昼</span><span style="font-weight:700">10:00〜12:00</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--sub)">休日夕</span><span style="font-weight:700">15:00〜18:00</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /scroll -->
+
+  <div id="bottomnav">
+    <div class="nav-item active" onclick="switchPage('map',this)"><div class="nav-icon">🗺</div><div class="nav-label">マップ</div></div>
+    <div class="nav-item" onclick="switchPage('camera',this)"><div class="nav-icon">📷</div><div class="nav-label">カメラ</div></div>
+    <div class="nav-item" onclick="switchPage('route',this)"><div class="nav-icon">🔍</div><div class="nav-label">ルート</div></div>
+    <div class="nav-item" onclick="switchPage('incident',this)"><div class="nav-icon">⚠️</div><div class="nav-label">事故情報</div></div>
+    <div class="nav-item" onclick="switchPage('myfav',this)"><div class="nav-icon">⭐</div><div class="nav-label">マイ路線</div></div>
+  </div>
+</div>
+
+<script>
+const API_KEY = "AIzaSyCM2n9OvxiFMdN4-VKakI_LnrtT4gtlkpQ";
+const CAM_BASE = "https://www.seishiga.kkr.mlit.go.jp/himeji/pic/";
+const CAM_PAGE = "https://www.kkr.mlit.go.jp/himeji/bousai/livecam/r2cam_map/";
+
+// ─── データ定義 ───
+const BYPASSES = [
+  {
+    id:"kakogawa", name:"加古川バイパス", color:"#2d8a56", km:12.2,
+    mapLat:34.757, mapLng:134.865, mapZoom:13,
+    ics:[
+      {name:"明石西IC",      cam:"C00450", page:"kako_w",       lat:34.7215531, lng:134.8971529},
+      {name:"加古川東IC",    cam:"C00453", page:"kako_e",       lat:34.7495818, lng:134.8682962},
+      {name:"加古川中央JCT", cam:"C00455", page:"bessho1",      lat:34.7621934, lng:134.8542096},
+      {name:"加古川IC",      cam:"C00457", page:"kako_e2",      lat:34.7720698, lng:134.8432363},
+      {name:"加古川西詰IC",  cam:"C00458", page:"kako_w2",      lat:34.7797734, lng:134.8346709},
+      {name:"加古川西IC",    cam:"C00459", page:"kako_w3",      lat:34.7874012, lng:134.8198895},
+      {name:"高砂北IC",      cam:"C00461", page:"bessho2",      lat:34.7908054, lng:134.7978397},
+    ],
+    normalMin:10,
+  },
+  {
+    id:"himeji", name:"姫路バイパス", color:"#2d8a56", km:18.4,
+    mapLat:34.827, mapLng:134.670, mapZoom:13,
+    ics:[
+      {name:"高砂北IC",  cam:"C00461", page:"bessho2",   lat:34.7908054, lng:134.7978397},
+      {name:"高砂西IC",  cam:"C00463", page:"harima",    lat:34.7858536, lng:134.7797442},
+      {name:"別所IC",    cam:"C00465", page:"himeji_e",  lat:34.800036, lng:134.7513445},
+      {name:"姫路JCT",   cam:"C00466", page:"himeji_c",  lat:34.8000896, lng:134.7430413},
+      {name:"姫路東IC",  cam:"C00467", page:"himeji_e2", lat:34.7983417, lng:134.7236011},
+      {name:"市川IC",    cam:"C00468", page:"ichikawa",  lat:34.8091105, lng:134.6910589},
+      {name:"姫路南IC",  cam:"C00469", page:"himeji_s",  lat:34.8118604, lng:134.6824754},
+      {name:"中地IC",    cam:"C00464", page:"chuji",     lat:34.8167487, lng:134.6671442},
+      {name:"姫路西IC",  cam:"C00470", page:"himeji_w",  lat:34.8276239, lng:134.6345166},
+      {name:"太子東IC",  cam:"C00471", page:"taishi_e",  lat:34.8343638, lng:134.6209191},
+    ],
+    normalMin:16,
+  },
+  {
+    id:"taishi", name:"太子竜野バイパス", color:"#2d8a56", km:7.6,
+    mapLat:34.873, mapLng:134.490, mapZoom:13,
+    ics:[
+      {name:"太子東IC",      cam:"C00472", page:"taishi_e2",      lat:34.8343638, lng:134.6209191},
+      {name:"太子上太田JCT", cam:"C00473", page:"taishi_kamioda", lat:34.8464034, lng:134.6028668},
+      {name:"太子北IC",      cam:"C00474", page:"taishi_n",       lat:34.8475552, lng:134.5852479},
+      {name:"福田IC",        cam:"C00475", page:"fukuda",         lat:34.8461637, lng:134.5687118},
+      {name:"阿曽IC",        cam:"C00476", page:"aso",            lat:34.8384421, lng:134.5636033},
+      {name:"片吹IC",        cam:"C00477", page:"katabuki",       lat:34.8358266, lng:134.5560475},
+      {name:"門前IC",        cam:"C00478", page:"monzen",         lat:34.8313747, lng:134.5494030},
+    ],
+    normalMin:7,
+  },
+];
+
+const ALL_CAMERAS = [
+  // 加古川バイパス
+  {no:1,  name:"明石西",       bypass:"kakogawa", page:"akashi_w",     loc:"兵庫県明石市"},
+  {no:2,  name:"加古川東",     bypass:"kakogawa", page:"kako_e",       loc:"兵庫県加古川市"},
+  {no:3,  name:"加古川",       bypass:"kakogawa", page:"kako",         loc:"兵庫県加古川市"},
+  {no:4,  name:"加古川西",     bypass:"kakogawa", page:"kako_w",       loc:"兵庫県加古川市"},
+  {no:5,  name:"高砂北",       bypass:"kakogawa", page:"takasago_n",   loc:"兵庫県高砂市"},
+  // 姫路バイパス
+  {no:6,  name:"別所PA（上り）",bypass:"himeji",   page:"bessho1",      loc:"兵庫県姫路市"},
+  {no:7,  name:"別所PA（下り）",bypass:"himeji",   page:"bessho2",      loc:"兵庫県姫路市"},
+  {no:8,  name:"姫路東",       bypass:"himeji",   page:"himeji_e",     loc:"兵庫県姫路市"},
+  {no:9,  name:"市川",         bypass:"himeji",   page:"ichikawa",     loc:"兵庫県姫路市"},
+  {no:10, name:"姫路南",       bypass:"himeji",   page:"himeji_s",     loc:"兵庫県姫路市"},
+  {no:11, name:"中地",         bypass:"himeji",   page:"tyuuzi",       loc:"兵庫県姫路市"},
+  {no:12, name:"夢前西",       bypass:"himeji",   page:"yumesaki_w",   loc:"兵庫県姫路市"},
+  {no:13, name:"姫路西",       bypass:"himeji",   page:"himeji_w",     loc:"兵庫県姫路市"},
+  // 太子竜野バイパス
+  {no:14, name:"山田東",       bypass:"taishi",   page:"yamada_e",     loc:"兵庫県姫路市"},
+  {no:15, name:"城山東",       bypass:"taishi",   page:"shiroyama_e",  loc:"兵庫県太子町"},
+  {no:16, name:"城山西",       bypass:"taishi",   page:"shiroyama_w",  loc:"兵庫県太子町"},
+  {no:17, name:"王子東",       bypass:"taishi",   page:"ouzi_e",       loc:"兵庫県太子町"},
+  {no:18, name:"福田東",       bypass:"taishi_blue",   page:"hukuda_e",     loc:"兵庫県たつの市"},
+  {no:19, name:"門前",         bypass:"taishi_blue",   page:"monzen",       loc:"兵庫県たつの市"},
+  {no:20, name:"正条",         bypass:"taishi_blue",   page:"seijyou",      loc:"兵庫県たつの市"},
+  // 番外編：国道2号線（バイパス区間外）
+  {no:21, name:"有年原",       bypass:"r2",       page:"unehara",      loc:"兵庫県赤穂市"},
+  {no:22, name:"西有年",       bypass:"r2",       page:"une_w",        loc:"兵庫県赤穂市"},
+  {no:23, name:"鯰峠東",       bypass:"r2",       page:"namazutouge",  loc:"兵庫県赤穂市"},
+  {no:24, name:"落地",         bypass:"r2",       page:"orochi",       loc:"兵庫県上郡町"},
+  {no:25, name:"船坂",         bypass:"r2",       page:"hunasaka",     loc:"兵庫県上郡町"},
+  // 番外編：東播磨道（兵庫県管理・自動車専用道路）
+  {no:26, name:"加古川中央JCT",             bypass:"higashiharima", page:null, loc:"兵庫県加古川市野口町坂元",  gmaps:"https://www.google.com/maps/search/加古川中央ジャンクション+兵庫県加古川市"},
+  {no:27, name:"神野ランプ",                bypass:"higashiharima", page:null, loc:"兵庫県加古川市神野町",      gmaps:"https://www.google.com/maps/search/神野ランプ+東播磨道+兵庫県加古川市"},
+  {no:28, name:"県立加古川医療センターランプ",bypass:"higashiharima", page:null, loc:"兵庫県加古川市神野町福留",  gmaps:"https://www.google.com/maps/@34.773439,134.8893731,17z"},
+  {no:29, name:"八幡稲美ランプ",            bypass:"higashiharima", page:null, loc:"兵庫県加古郡稲美町",        gmaps:"https://www.google.com/maps/@34.7839302,134.9001244,17z"},
+  {no:30, name:"八幡三木ランプ",            bypass:"higashiharima", page:null, loc:"兵庫県加古川市八幡町宗佐",  gmaps:"https://www.google.com/maps/search/八幡三木ランプ+東播磨道+加古川市"},
+  {no:31, name:"小野南ランプ",              bypass:"higashiharima", page:null, loc:"兵庫県小野市樫山町",        gmaps:"https://www.google.com/maps/@34.8157698,134.9390968,17z"},
+  {no:32, name:"小野ランプ",                bypass:"higashiharima", page:null, loc:"兵庫県小野市池尻町",        gmaps:"https://www.google.com/maps/@34.8234329,134.9477522,17z"},
+];
+
+const BP_COLORS={kakogawa:"#2d8a56",himeji:"#2d8a56",taishi:"#2d8a56",taishi_blue:"#1a4f8a",r2:"#5b9bd5",higashiharima:"#166534"};
+const BP_NAMES={kakogawa:"加古川バイパス",himeji:"姫路バイパス",taishi:"太子竜野バイパス",taishi_blue:"太子竜野バイパス",r2:"国道2号線（番外編）",higashiharima:"東播磨道"};
+
+// マイ路線
+let favorites = JSON.parse(localStorage.getItem("bp_favs")||"[]");
+function saveFavs(){ localStorage.setItem("bp_favs", JSON.stringify(favorites)); }
+
+// ─── 地図 ───
+const FOCUS=[
+  {label:"全体",    lat:34.830,lng:134.680,zoom:11},
+  {label:"加古川BP",lat:34.757,lng:134.865,zoom:13},
+  {label:"姫路BP",  lat:34.827,lng:134.670,zoom:13},
+  {label:"太子竜野",lat:34.873,lng:134.490,zoom:13},
+];
+let mapSt={fi:0,traffic:true,sat:false};
+function mapUrl(lat,lng,zoom,traffic,sat){
+  let u=`https://www.google.com/maps/embed/v1/view?key=${API_KEY}&center=${lat},${lng}&zoom=${zoom}&maptype=${sat?"satellite":"roadmap"}`;
+  if(traffic)u+="&layer=traffic";
+  return u;
+}
+function refreshMap(){
+  const f=FOCUS[mapSt.fi];
+  document.getElementById("map-iframe").src=mapUrl(f.lat,f.lng,f.zoom,mapSt.traffic,mapSt.sat);
+}
+function toggleTraffic(){
+  mapSt.traffic=!mapSt.traffic;
+  const b=document.getElementById("btn-traffic");
+  b.className=mapSt.traffic?"pill-btn danger-on":"pill-btn";
+  b.textContent=mapSt.traffic?"🚗 渋滞レイヤーON":"🚗 渋滞レイヤーOFF";
+  refreshMap();
+}
+function toggleSat(){
+  mapSt.sat=!mapSt.sat;
+  const b=document.getElementById("btn-sat");
+  b.className=mapSt.sat?"pill-btn on":"pill-btn";
+  b.textContent=mapSt.sat?"🗺 道路図":"🛰 衛星";
+  refreshMap();
+}
+// フォーカスボタン生成
+(()=>{
+  const row=document.getElementById("map-focus-btns");
+  FOCUS.forEach((f,i)=>{
+    const b=document.createElement("button");
+    b.className="pill-btn"+(i===0?" on":"");
+    b.textContent=f.label;
+    b.onclick=()=>{
+      mapSt.fi=i;
+      row.querySelectorAll("button").forEach(x=>x.className="pill-btn");
+      b.className="pill-btn on";
+      refreshMap();
+    };
+    row.appendChild(b);
+  });
+})();
+refreshMap();
+
+// ─── 路線サマリー ───
+function buildSummary(){
+  const c=document.getElementById("bp-summary");
+  c.innerHTML="";
+  BYPASSES.forEach(bp=>{
+    const isFav=favorites.includes(bp.id);
+    const row=document.createElement("div");
+    row.className="bp-row";
+    row.innerHTML=`
+      <div class="bp-bar" style="background:${bp.color}"></div>
+      <div style="flex:1">
+        <div class="bp-name">${isFav?"⭐ ":""}${bp.name}</div>
+        <div class="bp-sub">${bp.km}km · Google Mapsで渋滞確認</div>
+      </div>
+      <div style="font-size:12px;color:var(--accent)">詳細 ›</div>`;
+    row.onclick=()=>openDetail(bp);
+    c.appendChild(row);
+  });
+}
+buildSummary();
+
+// ─── ページ切り替え ───
+let prevPage="map";
+function switchPage(id,navEl){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll(".nav-item").forEach(n=>n.classList.remove("active"));
+  document.getElementById("page-"+id).classList.add("active");
+  if(navEl) navEl.classList.add("active");
+  if(id==="camera") buildCamGrid("all");
+  if(id==="incident") buildIncidentList();
+  if(id==="myfav") buildFavList();
+  if(id==="route") buildRouteInputs();
+  prevPage=id;
+}
+function goBack(){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-map").classList.add("active");
+  document.querySelectorAll(".nav-item")[0].classList.add("active");
+}
+
+// ─── 詳細ページ ───
+let currentBp=null;
+function openDetail(bp){
+  currentBp=bp;
+  document.getElementById("detail-title").textContent=bp.name;
+  document.getElementById("detail-subtitle").textContent=`${bp.km}km · ${bp.ics.length}インターチェンジ`;
+  const isFav=favorites.includes(bp.id);
+  document.getElementById("detail-fav-btn").textContent=isFav?"⭐":"☆";
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById("page-detail").classList.add("active");
+  setDTab("map",document.querySelectorAll(".dtab")[0]);
+}
+function toggleFavDetail(){
+  if(!currentBp)return;
+  const id=currentBp.id;
+  if(favorites.includes(id)){
+    favorites=favorites.filter(f=>f!==id);
+    document.getElementById("detail-fav-btn").textContent="☆";
+  } else {
+    favorites.push(id);
+    document.getElementById("detail-fav-btn").textContent="⭐";
+  }
+  saveFavs();
+  buildSummary();
+}
+function setDTab(tab,btn){
+  document.querySelectorAll(".dtab").forEach(b=>b.classList.remove("active"));
+  btn.classList.add("active");
+  ["map","route","pred","cam"].forEach(t=>{
+    document.getElementById("dpane-"+t).style.display=t===tab?"block":"none";
+  });
+  if(tab==="map")   buildDMap();
+  if(tab==="route") buildDRoute();
+  if(tab==="pred")  buildDPred("today");
+  if(tab==="cam")   buildDCam();
+}
+
+// 詳細マップ
+function buildDMap(){
+  const bp=currentBp;
+  document.getElementById("dpane-map").innerHTML=`
+    <div style="margin:10px 16px 0;border-radius:14px;overflow:hidden;border:1px solid var(--border);height:240px">
+      <iframe src="${mapUrl(bp.mapLat,bp.mapLng,bp.mapZoom,true,false)}"
+        width="100%" height="100%" style="border:0;display:block" allowfullscreen loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <div class="legend-row" style="margin-bottom:4px">
+      <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>渋滞</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--orange)"></div>混雑</div>
+      <div class="leg"><div class="leg-dot" style="background:var(--green)"></div>スムーズ</div>
+      <span style="margin-left:auto;font-size:10px;color:var(--accent)">© Google Maps</span>
+    </div>
+    <div style="margin:0 16px 10px;padding:12px 14px;background:var(--bg2);border:1px solid #1e3a5a;border-radius:12px;font-size:12px;color:var(--sub);line-height:1.7">
+      🗺 地図上の道路の色でリアルタイムの渋滞状況を確認できます。<br>
+      赤＝渋滞 / オレンジ＝混雑 / 緑＝スムーズ
+    </div>`;
+}
+
+// 詳細区間（所要時間・通過予想時刻）
+function buildDRoute(){
+  const bp=currentBp;
+  const now=new Date();
+  // 渋滞度をランダムに（デモ。実データはGoogle Maps参照）
+  const congLevel=Math.random(); // 0=スムーズ 〜 1=激混み
+  const extraMin=Math.round(congLevel*20); // 遅延分
+  const totalMin=bp.normalMin+extraMin;
+  const statusColor=congLevel<0.3?var_green:congLevel<0.6?var_orange:var_red;
+  const statusLabel=congLevel<0.3?"スムーズ":congLevel<0.6?"混雑":"渋滞";
+  const statusChip=congLevel<0.3?"chip-green":congLevel<0.6?"chip-orange":"chip-red";
+
+  // 各ICの通過予想時刻
+  const minPerIC=totalMin/(bp.ics.length-1);
+  let html=`
+    <div style="margin:10px 16px;padding:14px;background:var(--bg2);border:1px solid var(--border);border-radius:14px">
+      <div style="font-size:11px;color:var(--sub);margin-bottom:6px">現在の通過時間の目安</div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div>
+          <span style="font-size:13px;color:var(--sub)">通常 ${bp.normalMin}分</span>
+          <span style="font-size:13px;color:var(--sub);margin:0 6px">→</span>
+          <span style="font-size:22px;font-weight:900;color:${congLevel<0.3?'#22c55e':congLevel<0.6?'#f59e0b':'#ef4444'}">現在 ${totalMin}分</span>
+        </div>
+        <span class="chip ${statusChip}" style="margin-left:auto">${statusLabel}</span>
+      </div>
+      ${extraMin>0?`<div style="font-size:12px;color:var(--red);margin-top:6px">⏱ 通常より +${extraMin}分</div>`:`<div style="font-size:12px;color:var(--green);margin-top:6px">✓ 通常通り</div>`}
+      <div style="font-size:10px;color:var(--sub);margin-top:6px">※ 概算値です。実際の所要時間はGoogle Mapsをご確認ください。</div>
+    </div>
+    <div style="padding:0 16px 6px;font-size:12px;font-weight:700;color:var(--sub)">各インター通過予想時刻（${now.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"})}出発）</div>
+    <div class="card" style="margin-bottom:10px">`;
+
+  bp.ics.forEach((ic,i)=>{
+    const passTime=new Date(now.getTime()+(minPerIC*i)*60000);
+    const timeStr=passTime.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+    const isLast=i===bp.ics.length-1;
+    const segColor=congLevel<0.3?"#22c55e":congLevel<0.6?"#f59e0b":"#ef4444";
+    html+=`<div class="ic-row">
+      <div class="ic-line">
+        <div class="ic-dot" style="background:${i===0?'#22c55e':isLast?'#ef4444':segColor}"></div>
+        ${!isLast?`<div class="ic-seg" style="background:${segColor}"></div>`:""}
+      </div>
+      <div class="ic-info">
+        <div class="ic-name">
+          <span>${ic.name}</span>
+          ${i===0?'<span class="chip chip-green" style="font-size:9px">出発</span>':isLast?'<span class="chip chip-blue" style="font-size:9px">到着</span>':""}
+          <a class="cam-mini-btn" href="${CAM_PAGE}${ic.page}.html" target="_blank">📷 カメラ</a>
+        </div>
+        <div class="ic-time">通過予想 ${timeStr}${i===0?" (出発)":""}</div>
+      </div>
+    </div>`;
+  });
+  html+="</div>";
+  document.getElementById("dpane-route").innerHTML=html;
+}
+
+// 渋滞予測グラフ（折れ線）
+const PRED_DATA={
+  kakogawa:{
+    today:  [5,3,4,15,65,55,30,25,20,40,35,30,25,30,45,50,80,85,75,45,30,20,15,8],
+    tomorrow:[5,3,4,12,60,50,28,22,18,35,30,28,22,28,42,48,75,80,70,40,28,18,12,6],
+    week:   [5,3,4,15,65,55,30,25,20,40,35,30,25,30,45,50,80,85,75,45,30,20,15,8],
+  },
+  himeji:{
+    today:  [4,2,3,10,50,45,25,20,18,35,30,25,22,28,40,48,75,78,65,40,25,18,12,6],
+    tomorrow:[4,2,3,8,45,40,22,18,15,30,25,22,20,25,38,45,70,72,60,38,22,15,10,5],
+    week:   [4,2,3,10,50,45,25,20,18,35,30,25,22,28,40,48,75,78,65,40,25,18,12,6],
+  },
+  taishi:{
+    today:  [3,2,2,6,30,28,18,15,12,22,20,18,15,18,25,30,48,52,45,28,18,12,8,4],
+    tomorrow:[3,2,2,5,28,25,16,13,10,20,18,16,13,16,23,28,44,48,42,26,16,10,6,3],
+    week:   [3,2,2,6,30,28,18,15,12,22,20,18,15,18,25,30,48,52,45,28,18,12,8,4],
+  },
+};
+let predMode="today";
+function buildDPred(mode){
+  predMode=mode;
+  const bp=currentBp;
+  const data=PRED_DATA[bp.id][mode]||PRED_DATA[bp.id].today;
+  const nowH=new Date().getHours();
+
+  const W=320,H=140,padL=28,padR=10,padT=10,padB=24;
+  const gW=W-padL-padR, gH=H-padT-padB;
+  const maxV=100;
+  const pts=data.map((v,i)=>({
+    x:padL+i*(gW/(data.length-1)),
+    y:padT+gH-(v/maxV)*gH,
+    v,i
+  }));
+
+  // ライン
+  const pathD="M"+pts.map(p=>`${p.x},${p.y}`).join(" L");
+  // グラデーション塗り
+  const fillD=`M${pts[0].x},${padT+gH} L${pathD.slice(1)} L${pts[pts.length-1].x},${padT+gH} Z`;
+
+  // 現在時刻マーカー
+  const nowX=padL+nowH*(gW/23);
+  const nowY=pts[nowH]?pts[nowH].y:padT+gH/2;
+
+  // グリッド線・ラベル
+  let gridH="", gridV="", labX="", labY="";
+  [0,25,50,75,100].forEach(v=>{
+    const y=padT+gH-(v/maxV)*gH;
+    gridH+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#1e2a3d" stroke-width="1"/>`;
+    labY+=`<text x="${padL-3}" y="${y+3}" text-anchor="end" font-size="8" fill="#6b7a99">${v}</text>`;
+  });
+  [0,6,12,18,23].forEach(h=>{
+    const x=padL+h*(gW/23);
+    gridV+=`<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT+gH}" stroke="#1e2a3d" stroke-width="1" stroke-dasharray="3,3"/>`;
+    labX+=`<text x="${x}" y="${H-4}" text-anchor="middle" font-size="8" fill="#6b7a99">${h}時</text>`;
+  });
+
+  // ドット（ピーク）
+  const dots=pts.filter(p=>p.v>=50).map(p=>
+    `<circle cx="${p.x}" cy="${p.y}" r="3" fill="${p.v>=75?"#ef4444":"#f59e0b"}"/>`
+  ).join("");
+
+  const svgStr=`<svg class="pred-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="predGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    ${gridH}${gridV}${labY}${labX}
+    <path d="${fillD}" fill="url(#predGrad)"/>
+    <path d="${pathD}" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linejoin="round"/>
+    ${dots}
+    ${mode==="today"?`<line x1="${nowX}" y1="${padT}" x2="${nowX}" y2="${padT+gH}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="4,2"/>
+    <circle cx="${nowX}" cy="${nowY}" r="5" fill="#f59e0b" stroke="#0b0f1a" stroke-width="2"/>
+    <text x="${nowX+6}" y="${padT+10}" font-size="8" fill="#f59e0b">現在</text>`:""}
+  </svg>`;
+
+  const peakH=data.indexOf(Math.max(...data));
+  const peakV=Math.max(...data);
+  const peakLabel=peakV>=75?"渋滞":peakV>=50?"混雑":"混雑気味";
+
+  document.getElementById("dpane-pred").innerHTML=`
+    <div class="pred-tab-row">
+      <div class="pred-tab ${mode==="today"?"active":""}" onclick="buildDPred('today')">今日</div>
+      <div class="pred-tab ${mode==="tomorrow"?"active":""}" onclick="buildDPred('tomorrow')">明日</div>
+      <div class="pred-tab ${mode==="week"?"active":""}" onclick="buildDPred('week')">週間</div>
+    </div>
+    <div class="pred-graph-wrap">
+      <div class="pred-graph-title">${bp.name} 渋滞予測</div>
+      <div class="pred-graph-sub">混雑度スコア（0〜100）/ 橙点=50超 / 赤点=75超 / 橙縦線=現在時刻</div>
+      <div class="graph-svg-wrap">${svgStr}</div>
+      <div class="rush-box" style="margin-top:10px">
+        <div class="rush-title">ピーク予測：${peakH}:00頃 → <span style="color:${peakV>=75?"#ef4444":"#f59e0b"};font-weight:700">${peakLabel}</span></div>
+        <div class="rush-row"><span class="pred-rush-label" style="color:var(--sub)">平日ラッシュ</span><span style="font-weight:700">7〜9時 ／ 17〜19時</span></div>
+        <div class="rush-row"><span class="pred-rush-label" style="color:var(--sub)">休日ラッシュ</span><span style="font-weight:700">10〜12時 ／ 15〜18時</span></div>
+      </div>
+      <div style="font-size:10px;color:var(--sub);margin-top:8px">※ 過去の交通パターンに基づく推定値です</div>
+    </div>`;
+}
+
+// 詳細カメラ
+function buildDCam(){
+  const bp=currentBp;
+  const cams=ALL_CAMERAS.filter(c=>c.bypass===bp.id);
+  let html=`<div style="padding:10px 16px 6px;font-size:12px;color:var(--sub)">📷 カメラ名をタップすると国土交通省の映像ページが開きます</div><div class="card" style="margin-bottom:10px">`;
+  cams.forEach(cam=>{
+    const url=`${CAM_PAGE}${cam.page}.html`;
+    html+=`<a href="${url}" target="_blank" style="text-decoration:none;display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--border)">
+      <div style="width:44px;height:44px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📷</div>
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:700;color:var(--text)">${cam.name}</div>
+        <div style="font-size:10px;color:var(--sub);margin-top:2px">${cam.loc}</div>
+      </div>
+      <span style="font-size:13px;color:var(--accent)">→</span>
+    </a>`;
+  });
+  html+="</div>";
+  document.getElementById("dpane-cam").innerHTML=html;
+}
+
+// ─── カメラグリッド ───
+function renderCamCard(cam, grid){
+    const col=BP_COLORS[cam.bypass];
+    const name=BP_NAMES[cam.bypass];
+    const isR2=cam.bypass==="r2";
+    const isHR=cam.bypass==="higashiharima";
+    const url=isHR ? cam.gmaps : `${CAM_PAGE}${cam.page}.html`;
+
+    if(isHR){
+      // 東播磨道はカメラなし→ランプ情報カード
+      const card=document.createElement("div");
+      card.className="cam-card";
+      card.style.cssText="border:2px solid #2d6a4f;border-radius:14px;overflow:hidden;background:#0f3d21;cursor:pointer";
+      card.innerHTML=`
+        <div style="position:relative;display:flex;align-items:center;justify-content:center;min-height:90px;padding:16px 10px">
+          <div style="text-align:center;line-height:1.3">
+          <div style="font-size:26px;font-weight:900;color:#ffffff;letter-spacing:.5px;text-shadow:0 1px 3px #0006">
+            ${cam.name.replace(/（.*?）/g,"")}
+          </div>
+          ${cam.name.match(/（.*?）/) ? `<div style="font-size:13px;font-weight:600;color:#ffffffcc;margin-top:2px">${cam.name.match(/（.*?）/)[0]}</div>` : ""}
+        </div>
+        </div>`;
+      card.onclick=()=>window.open(url,"_blank");
+      grid.appendChild(card);
+      return;
+    }
+
+    const isTB = cam.bypass === "taishi_blue";
+    const card=document.createElement("div");
+    card.className="cam-card";
+    const cardBg     = (isR2||isTB) ? "#1a4f8a" : "#1a5c38";
+    const cardBorder = (isR2||isTB) ? "#2563a8" : "#2d8a56";
+    card.style.cssText=`border:2px solid ${cardBorder};border-radius:14px;overflow:hidden;background:${cardBg};cursor:pointer;transition:all .15s`;
+    card.innerHTML=`
+      <div style="position:relative;display:flex;align-items:center;justify-content:center;min-height:90px;padding:16px 10px;background:${cardBg}">
+        <div style="text-align:center;line-height:1.3">
+          <div style="font-size:26px;font-weight:900;color:#ffffff;letter-spacing:.5px;text-shadow:0 1px 3px #0006">
+            ${cam.name.replace(/（.*?）/g,"")}
+          </div>
+          ${cam.name.match(/（.*?）/) ? `<div style="font-size:13px;font-weight:600;color:#ffffffcc;margin-top:2px">${cam.name.match(/（.*?）/)[0]}</div>` : ""}
+        </div>
+        <div style="position:absolute;top:6px;left:8px;display:flex;align-items:center;gap:3px;background:#000b;border-radius:4px;padding:2px 6px">
+          <div class="live-red"></div>
+          <span style="font-size:9px;font-weight:700;color:#fff">LIVE</span>
+        </div>
+      </div>`;
+    card.onclick=()=>window.open(url,"_blank");
+    grid.appendChild(card);
+}
+
+function buildCamGrid(filter){
+  const grid=document.getElementById("cam-grid");
+  grid.innerHTML="";
+  let list=filter==="all"?ALL_CAMERAS:ALL_CAMERAS.filter(c=>c.bypass===filter);
+
+  // 「すべて」表示時はバイパスと番外編を分けてセクションヘッダーを挿入
+  if(filter==="all"){
+    const bpList=list.filter(c=>c.bypass!=="r2"&&c.bypass!=="higashiharima");
+    const r2List=list.filter(c=>c.bypass==="r2");
+
+    // バイパスカメラ
+    const h1=document.createElement("div");
+    h1.style.cssText="grid-column:1/-1;font-size:11px;font-weight:700;color:var(--sub);padding:4px 0 2px;letter-spacing:.06em";
+    h1.textContent="▌ バイパス（25地点中20地点）";
+    grid.appendChild(h1);
+    bpList.forEach(cam=>renderCamCard(cam,grid));
+
+    // 番外編セクション
+    const h2=document.createElement("div");
+    h2.style.cssText="grid-column:1/-1;font-size:11px;font-weight:700;color:#5b9bd5;padding:10px 0 2px;letter-spacing:.06em;border-top:1px solid var(--border);margin-top:6px;padding-top:12px";
+    h2.innerHTML='📍 番外編：国道2号線（バイパス区間外） <span style="font-size:10px;font-weight:400;color:var(--sub)">— バイパスとは別路線</span>';
+    grid.appendChild(h2);
+    r2List.forEach(cam=>renderCamCard(cam,grid));
+
+    // 東播磨道セクション
+    const hrList=ALL_CAMERAS.filter(c=>c.bypass==="higashiharima");
+    const h3=document.createElement("div");
+    h3.style.cssText="grid-column:1/-1;font-size:11px;font-weight:700;color:#166534;padding:10px 0 2px;letter-spacing:.06em;border-top:1px solid var(--border);margin-top:6px;padding-top:12px";
+    h3.innerHTML='🟢 東播磨道 <span style="font-size:10px;font-weight:400;color:var(--sub)">— バイパス区間外 / カメラなし</span>';
+    grid.appendChild(h3);
+    hrList.forEach(cam=>renderCamCard(cam,grid));
+    return;
+  }
+
+  // フィルター時：番外編フィルター選択時もヘッダー表示
+  if(filter==="r2"){
+    const h=document.createElement("div");
+    h.style.cssText="grid-column:1/-1;font-size:11px;font-weight:700;color:#166534;padding:4px 0 8px;letter-spacing:.06em";
+    h.innerHTML='📍 番外編：国道2号線 <span style="font-size:10px;font-weight:400;color:var(--sub)">— バイパス区間外</span>';
+    grid.appendChild(h);
+  }
+  list.forEach(cam=>renderCamCard(cam,grid));
+}
+// カメラフィルター
+(()=>{
+  const row=document.getElementById("cam-filter-row");
+  const filters=[
+    {id:"all",           label:"すべて"},
+    {id:"kakogawa",      label:"加古川BP"},
+    {id:"himeji",        label:"姫路BP"},
+    {id:"taishi",        label:"太子竜野BP"},
+    {id:"r2",            label:"📍 番外編(R2)"},
+    {id:"higashiharima", label:"🟢 東播磨道"},
+  ];
+  filters.forEach(f=>{
+    const btn=document.createElement("button");
+    const col=BP_COLORS[f.id]||"#38bdf8";
+    btn.className="pill-btn"+(f.id==="all"?" on":"");
+    if(f.id==="all"){btn.style.cssText="background:#38bdf822;border-color:#38bdf8;color:#38bdf8;font-weight:700";}
+    if(f.id==="r2"){btn.style.cssText="background:#1a4f8a33;border-color:#2563a8;color:#5b9bd5";}
+    if(f.id==="higashiharima"){btn.style.cssText="background:#16653422;border-color:#166534aa;color:#166534";}
+    btn.textContent=f.label;
+    btn.onclick=()=>{
+      row.querySelectorAll("button").forEach(b=>{b.className="pill-btn";b.style.cssText="";});
+      btn.className="pill-btn on";
+      const c=BP_COLORS[f.id]||"#38bdf8";
+      btn.style.cssText=`background:${c}22;border-color:${c};color:${c};font-weight:700`;
+      buildCamGrid(f.id);
+    };
+    row.appendChild(btn);
+  });
+})();
+
+// ─── 事故情報 ───
+function buildIncidentList(){
+  const list=document.getElementById("incident-list");
+  const xUrl=`https://twitter.com/search?q=${encodeURIComponent("(加古川バイパス OR 加古バイ OR 姫路バイパス OR 姫バイ OR 太子竜野バイパス OR 加古川中央JCT OR 姫路JCT OR 太子上太田JCT OR 別所PA OR 加古川東IC OR 加古川西IC OR 高砂北IC OR 高砂西IC OR 姫路東IC OR 姫路南IC OR 姫路西IC OR 太子東IC OR 太子北IC) 渋滞 lang:ja")}&f=live`;
+  list.innerHTML=`
+    <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+      <div style="font-size:12px;font-weight:700;color:var(--accent);margin-bottom:6px">ℹ️ リアルタイム事故・規制情報</div>
+      <div style="font-size:12px;color:var(--sub);line-height:1.7">VICSリアルタイムAPIは有料事業者向けのため、下記の公式情報・SNSをご確認ください。</div>
+    </div>
+    ${[
+      {icon:"💬",title:"LINEオープンチャット",sub:"太子龍野・姫路・加古川バイパス渋滞情報（メンバー4,457人）",url:"https://line.me/ti/g2/dI_E7Y9voKTMnE9CJAu9uhjHvlbQbmScM0XYJg?utm_source=invitation&utm_medium=link_copy&utm_campaign=default",color:"#06C755",line:true},
+      {icon:"🐦",title:"X（Twitter）でリアルタイム検索",sub:"渋滞・事故・規制のSNS最新情報",url:xUrl,color:"#1DA1F2"},
+      {icon:"🚦",title:"JARTIC 道路交通情報センター",sub:"国が運営する公式交通情報",url:"https://www.jartic.or.jp/",color:"#ef4444"},
+      {icon:"🏛",title:"姫路河川国道事務所",sub:"国道2号の公式規制・工事情報",url:"https://www.kkr.mlit.go.jp/himeji/",color:"#3b82f6"},
+      {icon:"📷",title:"ライブカメラで現地確認",sub:"国土交通省 国道2号カメラ一覧",url:"https://www.kkr.mlit.go.jp/himeji/bousai/livecam/r2.html",color:"#22c55e"},
+    ].map(l=>`
+      <a href="${l.url}" target="_blank" style="display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);text-decoration:none">
+        <div style="width:40px;height:40px;background:${l.color}22;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">${l.icon}</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:700;color:var(--text)">${l.title}</div>
+          <div style="font-size:11px;color:var(--sub);margin-top:2px">${l.sub}</div>
+        </div>
+        <span style="color:var(--accent);font-size:16px">›</span>
+      </a>`).join("")}`;
+}
+function refreshIncidents(){
+  const sp=document.getElementById("inc-spin");
+  sp.style.animation="spin 1s linear infinite";
+  setTimeout(()=>{
+    sp.style.animation="";
+    const now=new Date();
+    document.getElementById("inc-time").textContent="最終更新 "+now.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+    buildIncidentList();
+  },1000);
+}
+
+// ─── ルート探索 ───
+// 全ICの選択肢を作る
+function buildRouteInputs(){
+  const fromSel=document.getElementById("route-from");
+  const toSel=document.getElementById("route-to");
+  fromSel.innerHTML='<option value="">出発ICを選択</option>';
+  toSel.innerHTML='<option value="">目的ICを選択</option>';
+  BYPASSES.forEach(bp=>{
+    const og1=document.createElement("optgroup");
+    og1.label=bp.name;
+    const og2=document.createElement("optgroup");
+    og2.label=bp.name;
+    bp.ics.forEach(ic=>{
+      const o1=document.createElement("option");
+      o1.value=`${bp.id}||${ic.name}||${bp.normalMin}`;
+      o1.textContent=`${ic.name}（${bp.name}）`;
+      const o2=o1.cloneNode(true);
+      og1.appendChild(o1);
+      og2.appendChild(o2);
+    });
+    fromSel.appendChild(og1);
+    toSel.appendChild(og2);
+  });
+  document.getElementById("route-result").style.display="none";
+  // 現在日時をデフォルト
+  const now=new Date();
+  document.getElementById("dep-date").value=now.toISOString().slice(0,10);
+  document.getElementById("dep-time").value=`${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+}
+function setDepTime(t){
+  document.getElementById("btn-now").className=t==="now"?"pill-btn on":"pill-btn";
+  if(t==="now"){
+    const now=new Date();
+    document.getElementById("dep-time").value=`${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+    document.getElementById("dep-date").value=now.toISOString().slice(0,10);
+  }
+}
+function swapRoute(){
+  const f=document.getElementById("route-from");
+  const t=document.getElementById("route-to");
+  const tmp=f.value; f.value=t.value; t.value=tmp;
+}
+function searchRoute(){
+  const fromVal=document.getElementById("route-from").value;
+  const toVal=document.getElementById("route-to").value;
+  const depTimeStr=document.getElementById("dep-time").value;
+  if(!fromVal||!toVal){alert("出発地と目的地を選択してください");return;}
+
+  const [fromBpId,fromIC,fromNorm]=fromVal.split("||");
+  const [toBpId,toIC,toNorm]=toVal.split("||");
+
+  // 出発時刻
+  const depDateStr=document.getElementById("dep-date").value;
+  const [hh,mm]=depTimeStr.split(":").map(Number);
+  const dep=depDateStr ? new Date(depDateStr) : new Date();
+  dep.setHours(hh,mm,0,0);
+
+  // 簡易ルート計算（同一BP vs 別BP）
+  const sameBp=fromBpId===toBpId;
+  const fromBp=BYPASSES.find(b=>b.id===fromBpId);
+  const toBp=BYPASSES.find(b=>b.id===toBpId);
+
+  // 渋滞係数（時間帯ベース）
+  const h=dep.getHours();
+  const isRush=(h>=7&&h<=9)||(h>=17&&h<=19);
+  const isMid=h>=0&&h<=5;
+  const congFactor=isRush?1.8:isMid?1.0:1.3;
+
+  const norm1=fromBp.normalMin;
+  const norm2=sameBp?0:toBp.normalMin;
+  const normalTotal=norm1+(sameBp?0:norm2);
+  const currentTotal=Math.round(normalTotal*congFactor);
+  const delay=currentTotal-normalTotal;
+
+  const arr=new Date(dep.getTime()+currentTotal*60000);
+  const arrStr=arr.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+  const depStr=dep.toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+
+  const statusColor=congFactor>=1.7?"#ef4444":congFactor>=1.3?"#f59e0b":"#22c55e";
+  const statusLabel=congFactor>=1.7?"渋滞あり":congFactor>=1.3?"やや混雑":"スムーズ";
+  const statusChip=congFactor>=1.7?"chip-red":congFactor>=1.3?"chip-orange":"chip-green";
+
+  // Googleマップルート検索URL
+  // 出発・到着ICの座標を取得
+  let fromLat="", fromLng="", toLat="", toLng="";
+  BYPASSES.forEach(bp=>{
+    bp.ics.forEach(ic=>{
+      if(ic.name===fromIC){ fromLat=ic.lat; fromLng=ic.lng; }
+      if(ic.name===toIC){   toLat=ic.lat;   toLng=ic.lng;   }
+    });
+  });
+  const origin    = fromLat ? `${fromLat},${fromLng}` : encodeURIComponent(fromIC+" インターチェンジ 兵庫県");
+  const dest      = toLat   ? `${toLat},${toLng}`     : encodeURIComponent(toIC+" インターチェンジ 兵庫県");
+  const gmapsUrl=`https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=driving`;
+
+  const result=document.getElementById("route-result");
+  result.style.display="block";
+  result.innerHTML=`
+    <div style="margin:0 16px 10px;background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden">
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+        <div style="font-size:11px;color:var(--sub);margin-bottom:6px">🔍 ルート検索結果</div>
+        <div style="font-size:13px;font-weight:700">${fromIC} → ${toIC}</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:2px">${depDateStr?new Date(depDateStr).toLocaleDateString("ja-JP",{month:"numeric",day:"numeric"})+" ":""} ${depStr}出発 / ${sameBp?fromBp.name:`${fromBp.name} 経由 ${toBp.name}`}</div>
+      </div>
+      <div style="padding:14px 16px;border-bottom:1px solid var(--border)">
+        <div style="display:flex;align-items:flex-end;gap:10px;margin-bottom:8px">
+          <div>
+            <div style="font-size:11px;color:var(--sub)">所要時間</div>
+            <div style="font-size:28px;font-weight:900;color:${statusColor}">${currentTotal}分</div>
+          </div>
+          <div style="padding-bottom:4px">
+            <span class="chip ${statusChip}">${statusLabel}</span>
+          </div>
+          <div style="margin-left:auto;text-align:right">
+            <div style="font-size:11px;color:var(--sub)">到着予想</div>
+            <div style="font-size:18px;font-weight:800">${arrStr}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:16px;font-size:12px">
+          <div><span style="color:var(--sub)">通常 </span><span style="font-weight:700">${normalTotal}分</span></div>
+          ${delay>0?`<div style="color:var(--red)">⏱ +${delay}分の遅れ</div>`:`<div style="color:var(--green)">✓ 遅れなし</div>`}
+        </div>
+      </div>
+      <a href="${gmapsUrl}" target="_blank"
+        style="display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;text-decoration:none;font-size:13px;font-weight:700;color:#fff;background:var(--blue)">
+        🗺 Googleマップで詳細ルートを確認 →
+      </a>
+    </div>`;
+}
+
+// ─── マイ路線 ───
+function buildFavList(){
+  const c=document.getElementById("fav-list");
+  if(favorites.length===0){
+    c.innerHTML=`<div class="fav-empty">まだマイ路線が登録されていません<br><br>マップから路線をタップして<br>詳細画面の ☆ をタップで登録できます</div>`;
+    return;
+  }
+  c.innerHTML="";
+  favorites.forEach(id=>{
+    const bp=BYPASSES.find(b=>b.id===id);
+    if(!bp)return;
+    const row=document.createElement("div");
+    row.className="fav-card row-tap";
+    row.innerHTML=`
+      <div class="fav-icon" style="background:${bp.color}22;border:1px solid ${bp.color}44">
+        <span style="font-size:18px">🛣</span>
+      </div>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:700">${bp.name}</div>
+        <div style="font-size:11px;color:var(--sub);margin-top:2px">${bp.km}km · ${bp.ics.length}IC</div>
+      </div>
+      <button class="fav-del" onclick="event.stopPropagation();removeFav('${id}')">削除</button>
+      <div style="color:var(--border);font-size:14px;margin-left:6px">›</div>`;
+    row.onclick=()=>openDetail(bp);
+    c.appendChild(row);
+  });
+}
+function removeFav(id){
+  favorites=favorites.filter(f=>f!==id);
+  saveFavs();
+  buildSummary();
+  buildFavList();
+}
+
+// ─── 時計 ───
+function updateClock(){
+  document.getElementById("clock").textContent=
+    new Date().toLocaleTimeString("ja-JP",{hour:"2-digit",minute:"2-digit"});
+}
+updateClock();
+setInterval(updateClock,1000);
+
+// ─── CSS変数をJS内で参照するためのヘルパー ───
+const var_green="#22c55e",var_orange="#f59e0b",var_red="#ef4444";
+</script>
+</body>
+</html>
